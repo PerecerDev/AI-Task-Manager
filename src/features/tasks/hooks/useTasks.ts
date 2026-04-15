@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreateTaskDto, UpdateTaskDto } from '@/shared/types';
+import type { CreateTaskDto, Task, TaskStatus, UpdateTaskDto } from '@/shared/types';
 import { taskService, type TaskFilters } from '../services/taskService';
+import { applyTaskMove } from '../utils/taskOrder';
 
 export const taskKeys = {
   all: ['tasks'] as const,
@@ -66,6 +67,46 @@ export function useDeleteTask() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
+    },
+  });
+}
+
+export function useMoveTask(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      taskId,
+      toStatus,
+      toIndex,
+    }: {
+      taskId: string;
+      toStatus: TaskStatus;
+      toIndex: number;
+    }) => taskService.moveTask(taskId, toStatus, toIndex),
+    onMutate: async ({ taskId, toStatus, toIndex }) => {
+      await queryClient.cancelQueries({ queryKey: taskKeys.list(projectId) });
+
+      const previous = queryClient.getQueryData<Task[]>(taskKeys.list(projectId));
+
+      if (previous) {
+        queryClient.setQueryData(
+          taskKeys.list(projectId),
+          applyTaskMove(previous, taskId, toStatus, toIndex),
+        );
+      }
+
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(taskKeys.list(projectId), context.previous);
+      }
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: taskKeys.stats(projectId) });
     },
   });
 }
