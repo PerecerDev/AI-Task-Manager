@@ -5,6 +5,7 @@ import { Button, Spinner, EmptyState, Badge } from '@/shared/components/ui';
 import { useProject } from '@/features/projects/hooks/useProjects';
 import { useTasks, useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { TaskList } from '@/features/tasks/components/TaskCard';
+import { KanbanBoard, ViewToggle, useProjectViewStore } from '@/features/kanban';
 
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams<{ projectId: string }>();
@@ -12,6 +13,7 @@ export function ProjectDetailPage() {
   const { data: tasks, isLoading: tasksLoading } = useTasks(projectId);
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const { viewMode } = useProjectViewStore();
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
 
@@ -58,9 +60,10 @@ export function ProjectDetailPage() {
   }
 
   const doneCount = tasks?.filter((t) => t.status === 'done').length ?? 0;
+  const isBoardView = viewMode === 'board';
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className={isBoardView ? 'p-6' : 'mx-auto max-w-4xl p-6'}>
       <Link
         to="/projects"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -69,7 +72,7 @@ export function ProjectDetailPage() {
         Projects
       </Link>
 
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div
             className="mt-1 h-4 w-4 shrink-0 rounded-full"
@@ -86,14 +89,18 @@ export function ProjectDetailPage() {
             </div>
           </div>
         </div>
-        <Button
-          onClick={() => {
-            setIsCreating(true);
-          }}
-        >
-          <Plus className="h-4 w-4" />
-          Add Task
-        </Button>
+
+        <div className="flex items-center gap-3">
+          <ViewToggle />
+          <Button
+            onClick={() => {
+              setIsCreating(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Add Task
+          </Button>
+        </div>
       </div>
 
       {isCreating && (
@@ -126,11 +133,15 @@ export function ProjectDetailPage() {
         </div>
       )}
 
-      <TaskList
-        tasks={tasks ?? []}
-        onToggleComplete={handleToggleComplete}
-        emptyMessage="No tasks in this project. Add one to get started."
-      />
+      {isBoardView ? (
+        <KanbanBoard projectId={projectId} tasks={tasks ?? []} />
+      ) : (
+        <TaskList
+          tasks={tasks ?? []}
+          onToggleComplete={handleToggleComplete}
+          emptyMessage="No tasks in this project. Add one to get started."
+        />
+      )}
     </div>
   );
 }

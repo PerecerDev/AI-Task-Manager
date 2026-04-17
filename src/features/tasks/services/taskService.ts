@@ -1,4 +1,5 @@
 import { delay } from '@/shared/lib';
+import { applyTaskMove } from '../utils/taskOrder';
 import type { Task, CreateTaskDto, UpdateTaskDto, TaskStatus } from '@/shared/types';
 
 const STORAGE_KEY = 'atm_tasks';
@@ -93,6 +94,20 @@ export const taskService = {
   async delete(id: string): Promise<void> {
     await delay();
     saveTasks(loadTasks().filter((t) => t.id !== id));
+  },
+
+  async moveTask(taskId: string, toStatus: TaskStatus, toIndex: number): Promise<Task> {
+    await delay(150);
+    const tasks = loadTasks();
+    const moved = tasks.find((t) => t.id === taskId);
+    if (!moved) throw new Error('Task not found');
+
+    const updated = applyTaskMove(tasks, taskId, toStatus, toIndex);
+    saveTasks(updated);
+
+    const result = updated.find((t) => t.id === taskId);
+    if (!result) throw new Error('Task not found after move');
+    return result;
   },
 
   async getStats(projectId?: string) {
