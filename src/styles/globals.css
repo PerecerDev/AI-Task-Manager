@@ -97,6 +97,16 @@
   }
 }
 
+@layer components {
+  [cmdk-root] {
+    @apply bg-transparent;
+  }
+
+  [cmdk-item][data-selected='true'] {
+    @apply bg-accent/10 text-accent;
+  }
+}
+
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
