@@ -1,6 +1,7 @@
 import { Menu, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/ui';
+import { CommandPaletteTrigger } from '@/features/command-palette';
 import { useSidebarStore } from '@/shared/stores';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -16,7 +17,7 @@ export function Header() {
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-1 items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
@@ -26,6 +27,7 @@ export function Header() {
         >
           <Menu className="h-5 w-5" />
         </Button>
+        <CommandPaletteTrigger className="max-w-xs flex-1" />
       </div>
 
       <div className="flex items-center gap-3">
