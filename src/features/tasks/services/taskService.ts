@@ -18,6 +18,7 @@ export interface TaskFilters {
   status?: TaskStatus;
   priority?: Task['priority'];
   assigneeId?: string;
+  labelId?: string;
   search?: string;
 }
 
@@ -31,6 +32,10 @@ export const taskService = {
     if (filters?.status) tasks = tasks.filter((t) => t.status === filters.status);
     if (filters?.priority) tasks = tasks.filter((t) => t.priority === filters.priority);
     if (filters?.assigneeId) tasks = tasks.filter((t) => t.assigneeId === filters.assigneeId);
+    if (filters?.labelId) {
+      const labelId = filters.labelId;
+      tasks = tasks.filter((t) => t.labelIds.includes(labelId));
+    }
     if (filters?.search) {
       const q = filters.search.toLowerCase();
       tasks = tasks.filter(
