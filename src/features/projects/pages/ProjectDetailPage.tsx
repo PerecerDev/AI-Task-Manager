@@ -3,14 +3,25 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { Button, Spinner, EmptyState, Badge } from '@/shared/components/ui';
 import { useProject } from '@/features/projects/hooks/useProjects';
-import { useTasks, useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
+import { useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { TaskList } from '@/features/tasks/components/TaskCard';
 import { KanbanBoard, ViewToggle, useProjectViewStore } from '@/features/kanban';
+import { TaskFilterBar, useFilteredProjectTasks } from '@/features/search';
 
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams<{ projectId: string }>();
   const { data: project, isLoading: projectLoading } = useProject(projectId);
-  const { data: tasks, isLoading: tasksLoading } = useTasks(projectId);
+  const {
+    filters,
+    updateFilter,
+    toggleFilter,
+    clearFilters,
+    tasks,
+    allTasks,
+    totalCount,
+    filteredCount,
+    isLoading: tasksLoading,
+  } = useFilteredProjectTasks(projectId);
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const { viewMode } = useProjectViewStore();
@@ -59,8 +70,12 @@ export function ProjectDetailPage() {
     );
   }
 
-  const doneCount = tasks?.filter((t) => t.status === 'done').length ?? 0;
+  const doneCount = allTasks.filter((t) => t.status === 'done').length;
   const isBoardView = viewMode === 'board';
+  const emptyMessage =
+    filteredCount === 0 && totalCount > 0
+      ? 'No tasks match your filters. Try adjusting or clearing filters.'
+      : 'No tasks in this project. Add one to get started.';
 
   return (
     <div className={isBoardView ? 'p-6' : 'mx-auto max-w-4xl p-6'}>
@@ -84,7 +99,7 @@ export function ProjectDetailPage() {
               <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
             )}
             <div className="mt-2 flex gap-2">
-              <Badge variant="outline">{tasks?.length ?? 0} tasks</Badge>
+              <Badge variant="outline">{totalCount} tasks</Badge>
               <Badge variant="success">{doneCount} completed</Badge>
             </div>
           </div>
@@ -102,6 +117,17 @@ export function ProjectDetailPage() {
           </Button>
         </div>
       </div>
+
+      <TaskFilterBar
+        projectId={projectId}
+        filters={filters}
+        updateFilter={updateFilter}
+        toggleFilter={toggleFilter}
+        clearFilters={clearFilters}
+        filteredCount={filteredCount}
+        totalCount={totalCount}
+        className="mb-4"
+      />
 
       {isCreating && (
         <div className="mb-4 flex gap-2 rounded-lg border border-border bg-surface p-4">
@@ -134,12 +160,12 @@ export function ProjectDetailPage() {
       )}
 
       {isBoardView ? (
-        <KanbanBoard projectId={projectId} tasks={tasks ?? []} />
+        <KanbanBoard projectId={projectId} tasks={tasks} />
       ) : (
         <TaskList
-          tasks={tasks ?? []}
+          tasks={tasks}
           onToggleComplete={handleToggleComplete}
-          emptyMessage="No tasks in this project. Add one to get started."
+          emptyMessage={emptyMessage}
         />
       )}
     </div>
