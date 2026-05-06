@@ -1,4 +1,4 @@
-import { LayoutList, Columns3 } from 'lucide-react';
+import { LayoutList, Columns3, CalendarDays } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import { useProjectViewStore, type ProjectViewMode } from '../stores/viewStore';
 
@@ -9,6 +9,7 @@ const views: {
 }[] = [
   { mode: 'list', label: 'List', icon: LayoutList },
   { mode: 'board', label: 'Board', icon: Columns3 },
+  { mode: 'calendar', label: 'Calendar', icon: CalendarDays },
 ];
 
 export function ViewToggle() {
@@ -29,14 +30,14 @@ export function ViewToggle() {
           }}
           aria-pressed={viewMode === mode}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3',
             viewMode === mode
               ? 'bg-surface text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground',
           )}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
-          {label}
+          <span className="hidden sm:inline">{label}</span>
         </button>
       ))}
     </div>

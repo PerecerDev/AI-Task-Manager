@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderKanban,
+  CalendarDays,
   Settings,
   Moon,
   Sun,
@@ -50,6 +51,16 @@ export function useCommandItems(): CommandItem[] {
         icon: <FolderKanban className="h-4 w-4" />,
         onSelect: run(() => {
           void navigate('/projects');
+        }),
+      },
+      {
+        id: 'nav-calendar',
+        label: 'Calendar',
+        group: 'navigation',
+        keywords: ['schedule', 'dates', 'due'],
+        icon: <CalendarDays className="h-4 w-4" />,
+        onSelect: run(() => {
+          void navigate('/calendar');
         }),
       },
       {
