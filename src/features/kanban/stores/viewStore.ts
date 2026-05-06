@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type ProjectViewMode = 'list' | 'board';
+export type ProjectViewMode = 'list' | 'board' | 'calendar';
 
 interface ProjectViewState {
   viewMode: ProjectViewMode;

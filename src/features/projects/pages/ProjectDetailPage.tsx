@@ -7,6 +7,7 @@ import { useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { TaskList } from '@/features/tasks/components/TaskCard';
 import { KanbanBoard, ViewToggle, useProjectViewStore } from '@/features/kanban';
 import { TaskFilterBar, useFilteredProjectTasks } from '@/features/search';
+import { CalendarView } from '@/features/calendar';
 
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams<{ projectId: string }>();
@@ -72,13 +73,15 @@ export function ProjectDetailPage() {
 
   const doneCount = allTasks.filter((t) => t.status === 'done').length;
   const isBoardView = viewMode === 'board';
+  const isCalendarView = viewMode === 'calendar';
+  const isWideView = isBoardView || isCalendarView;
   const emptyMessage =
     filteredCount === 0 && totalCount > 0
       ? 'No tasks match your filters. Try adjusting or clearing filters.'
       : 'No tasks in this project. Add one to get started.';
 
   return (
-    <div className={isBoardView ? 'p-6' : 'mx-auto max-w-4xl p-6'}>
+    <div className={isWideView ? 'p-6' : 'mx-auto max-w-4xl p-6'}>
       <Link
         to="/projects"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -161,6 +164,11 @@ export function ProjectDetailPage() {
 
       {isBoardView ? (
         <KanbanBoard projectId={projectId} tasks={tasks} />
+      ) : isCalendarView ? (
+        <CalendarView
+          tasks={tasks.filter((t) => t.status !== 'cancelled')}
+          projectColor={project.color}
+        />
       ) : (
         <TaskList
           tasks={tasks}
