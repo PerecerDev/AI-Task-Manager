@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   FolderKanban,
   CalendarDays,
+  Sparkles,
   Settings,
   Moon,
   Sun,
@@ -61,6 +62,16 @@ export function useCommandItems(): CommandItem[] {
         icon: <CalendarDays className="h-4 w-4" />,
         onSelect: run(() => {
           void navigate('/calendar');
+        }),
+      },
+      {
+        id: 'nav-assistant',
+        label: 'AI Assistant',
+        group: 'navigation',
+        keywords: ['ai', 'help', 'subtasks', 'summary'],
+        icon: <Sparkles className="h-4 w-4" />,
+        onSelect: run(() => {
+          void navigate('/assistant');
         }),
       },
       {

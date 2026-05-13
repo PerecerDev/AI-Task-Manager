@@ -24,6 +24,9 @@ const SettingsPage = lazy(() =>
 const CalendarPage = lazy(() =>
   import('@/features/calendar/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
 );
+const AiAssistantPage = lazy(() =>
+  import('@/features/ai/pages/AiAssistantPage').then((m) => ({ default: m.AiAssistantPage })),
+);
 
 function PageLoader() {
   return (
@@ -66,6 +69,7 @@ export const router = createBrowserRouter([
           { path: 'projects', element: <ProjectsPage /> },
           { path: 'projects/:projectId', element: <ProjectDetailPage /> },
           { path: 'calendar', element: <CalendarPage /> },
+          { path: 'assistant', element: <AiAssistantPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
       },

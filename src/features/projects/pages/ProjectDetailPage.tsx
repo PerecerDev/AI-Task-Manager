@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
 import { Button, Spinner, EmptyState, Badge } from '@/shared/components/ui';
 import { useProject } from '@/features/projects/hooks/useProjects';
 import { useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
@@ -8,6 +8,7 @@ import { TaskList } from '@/features/tasks/components/TaskCard';
 import { KanbanBoard, ViewToggle, useProjectViewStore } from '@/features/kanban';
 import { TaskFilterBar, useFilteredProjectTasks } from '@/features/search';
 import { CalendarView } from '@/features/calendar';
+import { AiAssistantPanel, useAiPanelStore } from '@/features/ai';
 
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams<{ projectId: string }>();
@@ -26,6 +27,7 @@ export function ProjectDetailPage() {
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const { viewMode } = useProjectViewStore();
+  const { isOpen: isAiOpen, open: openAi, close: closeAi } = useAiPanelStore();
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
 
@@ -109,6 +111,15 @@ export function ProjectDetailPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={() => {
+              openAi(projectId);
+            }}
+          >
+            <Sparkles className="h-4 w-4" />
+            AI
+          </Button>
           <ViewToggle />
           <Button
             onClick={() => {
@@ -176,6 +187,7 @@ export function ProjectDetailPage() {
           emptyMessage={emptyMessage}
         />
       )}
+      <AiAssistantPanel project={project} tasks={allTasks} isOpen={isAiOpen} onClose={closeAi} />
     </div>
   );
 }
