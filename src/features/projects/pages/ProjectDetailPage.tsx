@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
 import { Button, Spinner, EmptyState, Badge } from '@/shared/components/ui';
 import { useProject } from '@/features/projects/hooks/useProjects';
-import { useCreateTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
+import { useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { TaskList } from '@/features/tasks/components/TaskCard';
+import { useTaskPanelStore } from '@/features/tasks/stores/taskPanelStore';
 import { KanbanBoard, ViewToggle, useProjectViewStore } from '@/features/kanban';
 import { TaskFilterBar, useFilteredProjectTasks } from '@/features/search';
 import { CalendarView } from '@/features/calendar';
@@ -24,28 +24,20 @@ export function ProjectDetailPage() {
     filteredCount,
     isLoading: tasksLoading,
   } = useFilteredProjectTasks(projectId);
-  const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const { viewMode } = useProjectViewStore();
   const { isOpen: isAiOpen, open: openAi, close: closeAi } = useAiPanelStore();
-  const [isCreating, setIsCreating] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-
-  const handleCreateTask = async () => {
-    if (!newTitle.trim()) return;
-    await createTask.mutateAsync({
-      projectId,
-      title: newTitle.trim(),
-    });
-    setNewTitle('');
-    setIsCreating(false);
-  };
+  const { openCreate, openEdit } = useTaskPanelStore();
 
   const handleToggleComplete = (task: { id: string; status: string }) => {
     void updateTask.mutateAsync({
       id: task.id,
       dto: { status: task.status === 'done' ? 'todo' : 'done' },
     });
+  };
+
+  const handleTaskClick = (task: { id: string; projectId: string }) => {
+    openEdit(task.id, task.projectId);
   };
 
   if (projectLoading || tasksLoading) {
@@ -123,7 +115,7 @@ export function ProjectDetailPage() {
           <ViewToggle />
           <Button
             onClick={() => {
-              setIsCreating(true);
+              openCreate(projectId);
             }}
           >
             <Plus className="h-4 w-4" />
@@ -143,47 +135,19 @@ export function ProjectDetailPage() {
         className="mb-4"
       />
 
-      {isCreating && (
-        <div className="mb-4 flex gap-2 rounded-lg border border-border bg-surface p-4">
-          <input
-            type="text"
-            value={newTitle}
-            onChange={(e) => {
-              setNewTitle(e.target.value);
-            }}
-            placeholder="Task title"
-            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void handleCreateTask();
-              if (e.key === 'Escape') setIsCreating(false);
-            }}
-          />
-          <Button onClick={() => void handleCreateTask()} isLoading={createTask.isPending}>
-            Add
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setIsCreating(false);
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
-      )}
-
       {isBoardView ? (
-        <KanbanBoard projectId={projectId} tasks={tasks} />
+        <KanbanBoard projectId={projectId} tasks={tasks} onTaskClick={handleTaskClick} />
       ) : isCalendarView ? (
         <CalendarView
           tasks={tasks.filter((t) => t.status !== 'cancelled')}
           projectColor={project.color}
+          onTaskClick={handleTaskClick}
         />
       ) : (
         <TaskList
           tasks={tasks}
           onToggleComplete={handleToggleComplete}
+          onTaskClick={handleTaskClick}
           emptyMessage={emptyMessage}
         />
       )}

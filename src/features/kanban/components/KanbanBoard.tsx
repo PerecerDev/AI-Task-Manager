@@ -42,9 +42,10 @@ function findContainer(items: ColumnItems, id: string): TaskStatus | null {
 interface KanbanBoardProps {
   projectId: string;
   tasks: Task[];
+  onTaskClick?: (task: Task) => void;
 }
 
-export function KanbanBoard({ projectId, tasks }: KanbanBoardProps) {
+export function KanbanBoard({ projectId, tasks, onTaskClick }: KanbanBoardProps) {
   const moveTask = useMoveTask(projectId);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [columnItems, setColumnItems] = useState<ColumnItems>(() => buildColumnItems(tasks));
@@ -177,7 +178,14 @@ export function KanbanBoard({ projectId, tasks }: KanbanBoardProps) {
             .map((id) => taskMap.get(id))
             .filter((t): t is Task => t !== undefined);
 
-          return <KanbanColumn key={status} status={status} tasks={columnTasks} />;
+          return (
+            <KanbanColumn
+              key={status}
+              status={status}
+              tasks={columnTasks}
+              onTaskClick={onTaskClick}
+            />
+          );
         })}
       </div>
 
