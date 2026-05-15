@@ -3,40 +3,35 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import { Badge } from '@/shared/components/ui';
 import type { Task, TaskPriority } from '@/shared/types';
+import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from '../constants/taskOptions';
 
-const priorityConfig: Record<TaskPriority, { label: string; className: string }> = {
-  none: { label: 'None', className: 'text-priority-none' },
-  low: { label: 'Low', className: 'text-priority-low' },
-  medium: { label: 'Medium', className: 'text-priority-medium' },
-  high: { label: 'High', className: 'text-priority-high' },
-  urgent: { label: 'Urgent', className: 'text-priority-urgent' },
-};
-
-const statusLabels: Record<Task['status'], string> = {
-  backlog: 'Backlog',
-  todo: 'To Do',
-  in_progress: 'In Progress',
-  in_review: 'In Review',
-  done: 'Done',
-  cancelled: 'Cancelled',
+const priorityColors: Record<TaskPriority, string> = {
+  none: 'text-priority-none',
+  low: 'text-priority-low',
+  medium: 'text-priority-medium',
+  high: 'text-priority-high',
+  urgent: 'text-priority-urgent',
 };
 
 interface TaskCardProps {
   task: Task;
   onToggleComplete?: (task: Task) => void;
+  onClick?: (task: Task) => void;
 }
 
-export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
+export function TaskCard({ task, onToggleComplete, onClick }: TaskCardProps) {
   const isDone = task.status === 'done';
   const isOverdue =
     task.dueDate && !isDone && isPast(new Date(task.dueDate)) && !isToday(new Date(task.dueDate));
-  const priority = priorityConfig[task.priority];
 
   return (
     <div className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent/30 hover:bg-surface-elevated">
       <button
         type="button"
-        onClick={() => onToggleComplete?.(task)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleComplete?.(task);
+        }}
         className="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-accent"
         aria-label={
           isDone ? `Mark "${task.title}" as incomplete` : `Mark "${task.title}" as complete`
@@ -49,7 +44,12 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
         )}
       </button>
 
-      <div className="min-w-0 flex-1">
+      <button
+        type="button"
+        onClick={() => onClick?.(task)}
+        className="min-w-0 flex-1 text-left"
+        aria-label={`Edit task: ${task.title}`}
+      >
         <div className="flex items-start justify-between gap-2">
           <p
             className={cn(
@@ -60,14 +60,14 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
             {task.title}
           </p>
           {task.priority !== 'none' && (
-            <span className={cn('shrink-0 text-xs font-medium', priority.className)}>
-              {priority.label}
+            <span className={cn('shrink-0 text-xs font-medium', priorityColors[task.priority])}>
+              {TASK_PRIORITY_LABELS[task.priority]}
             </span>
           )}
         </div>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{statusLabels[task.status]}</Badge>
+          <Badge variant="outline">{TASK_STATUS_LABELS[task.status]}</Badge>
           {task.dueDate && (
             <span
               className={cn(
@@ -79,7 +79,7 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
             </span>
           )}
         </div>
-      </div>
+      </button>
     </div>
   );
 }
@@ -87,12 +87,14 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
 interface TaskListProps {
   tasks: Task[];
   onToggleComplete?: (task: Task) => void;
+  onTaskClick?: (task: Task) => void;
   emptyMessage?: string;
 }
 
 export function TaskList({
   tasks,
   onToggleComplete,
+  onTaskClick,
   emptyMessage = 'No tasks yet',
 }: TaskListProps) {
   if (tasks.length === 0) {
@@ -102,7 +104,12 @@ export function TaskList({
   return (
     <div className="space-y-2">
       {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} onToggleComplete={onToggleComplete} />
+        <TaskCard
+          key={task.id}
+          task={task}
+          onToggleComplete={onToggleComplete}
+          onClick={onTaskClick}
+        />
       ))}
     </div>
   );

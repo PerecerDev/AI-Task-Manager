@@ -4,6 +4,7 @@ import { Spinner, EmptyState } from '@/shared/components/ui';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { useAllTasks, useTaskStats, useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { TaskList } from '@/features/tasks/components/TaskCard';
+import { useTaskPanelStore } from '@/features/tasks/stores/taskPanelStore';
 import { ProjectCard } from '@/features/projects/components/ProjectCard';
 import { MOCK_ACTIVITY } from '@/shared/mocks';
 import { formatDistanceToNow } from 'date-fns';
@@ -43,6 +44,7 @@ export function DashboardPage() {
   const { data: tasks, isLoading: tasksLoading } = useAllTasks();
   const { data: stats } = useTaskStats();
   const updateTask = useUpdateTask();
+  const { openEdit } = useTaskPanelStore();
 
   const isLoading = projectsLoading || tasksLoading;
 
@@ -105,7 +107,13 @@ export function DashboardPage() {
             <h2 className="text-lg font-medium">Active Tasks</h2>
           </div>
           {recentTasks.length > 0 ? (
-            <TaskList tasks={recentTasks} onToggleComplete={handleToggleComplete} />
+            <TaskList
+              tasks={recentTasks}
+              onToggleComplete={handleToggleComplete}
+              onTaskClick={(task) => {
+                openEdit(task.id, task.projectId);
+              }}
+            />
           ) : (
             <EmptyState
               title="All caught up!"

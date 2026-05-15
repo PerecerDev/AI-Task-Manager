@@ -8,9 +8,10 @@ import { KanbanCard } from './KanbanCard';
 interface KanbanColumnProps {
   status: TaskStatus;
   tasks: Task[];
+  onTaskClick?: (task: Task) => void;
 }
 
-export function KanbanColumn({ status, tasks }: KanbanColumnProps) {
+export function KanbanColumn({ status, tasks, onTaskClick }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `column-${status}`,
     data: { type: 'column', status },
@@ -41,7 +42,7 @@ export function KanbanColumn({ status, tasks }: KanbanColumnProps) {
       >
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
-            <KanbanCard key={task.id} task={task} />
+            <KanbanCard key={task.id} task={task} onTaskClick={onTaskClick} />
           ))}
         </SortableContext>
 

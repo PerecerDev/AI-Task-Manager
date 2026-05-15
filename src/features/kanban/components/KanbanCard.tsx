@@ -4,29 +4,34 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import type { Task, TaskPriority } from '@/shared/types';
+import { TASK_PRIORITY_LABELS } from '@/features/tasks/constants/taskOptions';
 
-const priorityConfig: Record<TaskPriority, { label: string; className: string }> = {
-  none: { label: 'None', className: 'text-priority-none' },
-  low: { label: 'Low', className: 'text-priority-low' },
-  medium: { label: 'Medium', className: 'text-priority-medium' },
-  high: { label: 'High', className: 'text-priority-high' },
-  urgent: { label: 'Urgent', className: 'text-priority-urgent' },
+const priorityColors: Record<TaskPriority, string> = {
+  none: 'text-priority-none',
+  low: 'text-priority-low',
+  medium: 'text-priority-medium',
+  high: 'text-priority-high',
+  urgent: 'text-priority-urgent',
 };
 
 interface KanbanCardContentProps {
   task: Task;
   isDragging?: boolean;
   dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
+  onTaskClick?: (task: Task) => void;
 }
 
-export function KanbanCardContent({ task, isDragging, dragHandleProps }: KanbanCardContentProps) {
+export function KanbanCardContent({
+  task,
+  isDragging,
+  dragHandleProps,
+  onTaskClick,
+}: KanbanCardContentProps) {
   const isOverdue =
     task.dueDate &&
     task.status !== 'done' &&
     isPast(new Date(task.dueDate)) &&
     !isToday(new Date(task.dueDate));
-
-  const priority = priorityConfig[task.priority];
 
   return (
     <article
@@ -53,13 +58,18 @@ export function KanbanCardContent({ task, isDragging, dragHandleProps }: KanbanC
           />
         )}
 
-        <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={() => onTaskClick?.(task)}
+          className="min-w-0 flex-1 text-left"
+          aria-label={`Edit task: ${task.title}`}
+        >
           <p className="text-sm font-medium leading-snug text-foreground">{task.title}</p>
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {task.priority !== 'none' && (
-              <span className={cn('text-xs font-medium', priority.className)}>
-                {priority.label}
+              <span className={cn('text-xs font-medium', priorityColors[task.priority])}>
+                {TASK_PRIORITY_LABELS[task.priority]}
               </span>
             )}
             {task.dueDate && (
@@ -74,7 +84,7 @@ export function KanbanCardContent({ task, isDragging, dragHandleProps }: KanbanC
               </time>
             )}
           </div>
-        </div>
+        </button>
       </div>
     </article>
   );
@@ -82,9 +92,10 @@ export function KanbanCardContent({ task, isDragging, dragHandleProps }: KanbanC
 
 interface KanbanCardProps {
   task: Task;
+  onTaskClick?: (task: Task) => void;
 }
 
-export function KanbanCard({ task }: KanbanCardProps) {
+export function KanbanCard({ task, onTaskClick }: KanbanCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     data: { type: 'task', task },
@@ -101,6 +112,7 @@ export function KanbanCard({ task }: KanbanCardProps) {
         task={task}
         isDragging={isDragging}
         dragHandleProps={{ ...attributes, ...listeners }}
+        onTaskClick={onTaskClick}
       />
     </div>
   );
