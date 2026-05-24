@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   FolderKanban,
   CalendarDays,
+  BarChart3,
   Sparkles,
   Settings,
   ChevronLeft,
@@ -15,6 +16,7 @@ const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/statistics', label: 'Statistics', icon: BarChart3 },
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
   { to: '/settings', label: 'Settings', icon: Settings },
 ] as const;
