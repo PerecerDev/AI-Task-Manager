@@ -1,10 +1,18 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { Spinner, EmptyState } from '@/shared/components/ui';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { useAllTasks } from '@/features/tasks/hooks/useTasks';
-import { AiActionButton, AiInsightCard } from '../components/AiActionButton';
+import { AiActionButton } from '../components/AiActionButton';
+import { AiResultDisplay } from '../components/AiResultDisplay';
 import { useProjectSummary, useProgressAnalysis } from '../hooks/useAiActions';
+import type { AiActionType } from '../types/ai.types';
+
+interface ActiveContext {
+  projectId: string;
+  action: Extract<AiActionType, 'project_summary' | 'progress_analysis'>;
+}
 
 export function AiAssistantPage() {
   const navigate = useNavigate();
@@ -12,6 +20,7 @@ export function AiAssistantPage() {
   const { data: tasks } = useAllTasks();
   const projectSummary = useProjectSummary();
   const progressAnalysis = useProgressAnalysis();
+  const [activeContext, setActiveContext] = useState<ActiveContext | null>(null);
 
   if (isLoading) {
     return (
@@ -22,6 +31,11 @@ export function AiAssistantPage() {
   }
 
   const allTasks = tasks ?? [];
+
+  const isActionLoading =
+    activeContext !== null &&
+    ((activeContext.action === 'project_summary' && projectSummary.isPending) ||
+      (activeContext.action === 'progress_analysis' && progressAnalysis.isPending));
 
   return (
     <div className="mx-auto max-w-3xl p-6">
@@ -41,6 +55,8 @@ export function AiAssistantPage() {
         <div className="space-y-6">
           {projects.map((project) => {
             const projectTasks = allTasks.filter((t) => t.projectId === project.id);
+            const isActiveProject = activeContext?.projectId === project.id;
+
             return (
               <section key={project.id} className="rounded-lg border border-border bg-surface p-4">
                 <div className="mb-3 flex items-center gap-2">
@@ -56,8 +72,13 @@ export function AiAssistantPage() {
                   <AiActionButton
                     label="Summarize"
                     description="Project overview"
-                    isLoading={projectSummary.isPending}
+                    isLoading={
+                      isActiveProject &&
+                      activeContext.action === 'project_summary' &&
+                      projectSummary.isPending
+                    }
                     onClick={() => {
+                      setActiveContext({ projectId: project.id, action: 'project_summary' });
                       void projectSummary.mutateAsync({
                         projectId: project.id,
                         projectName: project.name,
@@ -69,8 +90,13 @@ export function AiAssistantPage() {
                   <AiActionButton
                     label="Analyze progress"
                     description="Completion & recommendations"
-                    isLoading={progressAnalysis.isPending}
+                    isLoading={
+                      isActiveProject &&
+                      activeContext.action === 'progress_analysis' &&
+                      progressAnalysis.isPending
+                    }
                     onClick={() => {
+                      setActiveContext({ projectId: project.id, action: 'progress_analysis' });
                       void progressAnalysis.mutateAsync({
                         projectId: project.id,
                         projectName: project.name,
@@ -86,24 +112,20 @@ export function AiAssistantPage() {
                     }}
                   />
                 </div>
+
+                {activeContext?.projectId === project.id && (
+                  <div className="mt-4 border-t border-border pt-4" aria-live="polite">
+                    <AiResultDisplay
+                      action={activeContext.action}
+                      isLoading={isActionLoading}
+                      projectSummaryData={projectSummary.data}
+                      progressAnalysisData={progressAnalysis.data}
+                    />
+                  </div>
+                )}
               </section>
             );
           })}
-
-          {(projectSummary.data || progressAnalysis.data) && (
-            <div className="space-y-3">
-              {projectSummary.data && (
-                <AiInsightCard title="Latest Summary">
-                  <p>{projectSummary.data.summary}</p>
-                </AiInsightCard>
-              )}
-              {progressAnalysis.data && (
-                <AiInsightCard title="Latest Analysis">
-                  <p>{progressAnalysis.data.analysis}</p>
-                </AiInsightCard>
-              )}
-            </div>
-          )}
         </div>
       ) : (
         <EmptyState
