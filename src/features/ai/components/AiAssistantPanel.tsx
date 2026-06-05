@@ -14,7 +14,9 @@ import {
   useToggleSubtask,
 } from '../hooks/useAiActions';
 import { useUpdateTask } from '@/features/tasks/hooks/useTasks';
-import { AiActionButton, AiInsightCard } from './AiActionButton';
+import type { AiActionType } from '../types/ai.types';
+import { AiActionButton } from './AiActionButton';
+import { AiResultDisplay } from './AiResultDisplay';
 import { SubtaskList } from './SubtaskList';
 
 interface AiAssistantPanelProps {
@@ -33,6 +35,7 @@ export function AiAssistantPanel({
   selectedTaskId: initialTaskId,
 }: AiAssistantPanelProps) {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(initialTaskId ?? null);
+  const [activeAction, setActiveAction] = useState<AiActionType | null>(null);
 
   const selectedTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
 
@@ -49,8 +52,18 @@ export function AiAssistantPanel({
 
   if (!isOpen) return null;
 
+  const isActionLoading =
+    (activeAction === 'project_summary' && projectSummary.isPending) ||
+    (activeAction === 'progress_analysis' && progressAnalysis.isPending) ||
+    (activeAction === 'generate_subtasks' && generateSubtasks.isPending) ||
+    (activeAction === 'suggest_priority' && suggestPriority.isPending) ||
+    (activeAction === 'generate_description' && generateDescription.isPending);
+
+  const showResponseZone = activeAction !== null;
+
   const handleGenerateSubtasks = () => {
     if (!selectedTask) return;
+    setActiveAction('generate_subtasks');
     void generateSubtasks.mutateAsync({
       taskId: selectedTask.id,
       taskTitle: selectedTask.title,
@@ -66,6 +79,7 @@ export function AiAssistantPanel({
 
   const handleSuggestPriority = () => {
     if (!selectedTask) return;
+    setActiveAction('suggest_priority');
     void suggestPriority.mutateAsync({
       taskTitle: selectedTask.title,
       taskDescription: selectedTask.description,
@@ -84,6 +98,7 @@ export function AiAssistantPanel({
 
   const handleGenerateDescription = () => {
     if (!selectedTask) return;
+    setActiveAction('generate_description');
     void generateDescription.mutateAsync({
       taskTitle: selectedTask.title,
       projectName: project.name,
@@ -128,6 +143,31 @@ export function AiAssistantPanel({
           </Button>
         </header>
 
+        {showResponseZone && (
+          <div
+            className="shrink-0 border-b border-border bg-surface-elevated px-4 py-3"
+            aria-live="polite"
+          >
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Response
+            </p>
+            <AiResultDisplay
+              action={activeAction}
+              isLoading={isActionLoading}
+              projectSummaryData={projectSummary.data}
+              progressAnalysisData={progressAnalysis.data}
+              generateSubtasksData={generateSubtasks.data}
+              suggestPriorityData={suggestPriority.data}
+              generateDescriptionData={generateDescription.data}
+              onApplySubtasks={handleApplySubtasks}
+              onApplyPriority={handleApplyPriority}
+              onApplyDescription={handleApplyDescription}
+              createSubtasksPending={createSubtasks.isPending}
+              updateTaskPending={updateTask.isPending}
+            />
+          </div>
+        )}
+
         <div className="scrollbar-thin flex-1 overflow-y-auto p-4">
           {/* Task selector */}
           <div className="mb-4">
@@ -165,6 +205,7 @@ export function AiAssistantPanel({
                 description="Get an AI overview of status and highlights"
                 isLoading={projectSummary.isPending}
                 onClick={() => {
+                  setActiveAction('project_summary');
                   void projectSummary.mutateAsync({
                     projectId: project.id,
                     projectName: project.name,
@@ -178,6 +219,7 @@ export function AiAssistantPanel({
                 description="Completion rate, risks, and recommendations"
                 isLoading={progressAnalysis.isPending}
                 onClick={() => {
+                  setActiveAction('progress_analysis');
                   void progressAnalysis.mutateAsync({
                     projectId: project.id,
                     projectName: project.name,
@@ -225,98 +267,6 @@ export function AiAssistantPanel({
               )}
             </section>
           )}
-
-          {/* Results */}
-          <section className="space-y-3">
-            {projectSummary.data && (
-              <AiInsightCard title="Project Summary">
-                <p>{projectSummary.data.summary}</p>
-                <ul className="mt-2 list-inside list-disc space-y-1">
-                  {projectSummary.data.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-                {projectSummary.data.risks.length > 0 && (
-                  <>
-                    <p className="mt-2 font-medium text-foreground">Risks</p>
-                    <ul className="list-inside list-disc space-y-1">
-                      {projectSummary.data.risks.map((r) => (
-                        <li key={r}>{r}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </AiInsightCard>
-            )}
-
-            {progressAnalysis.data && (
-              <AiInsightCard title="Progress Analysis">
-                <p className="mb-2">
-                  <span className="font-medium text-foreground">
-                    {progressAnalysis.data.completionRate}% complete
-                  </span>
-                  {' — '}
-                  {progressAnalysis.data.analysis}
-                </p>
-                <p className="font-medium text-foreground">Recommendations</p>
-                <ul className="mt-1 list-inside list-disc space-y-1">
-                  {progressAnalysis.data.recommendations.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </AiInsightCard>
-            )}
-
-            {generateSubtasks.data && (
-              <AiInsightCard
-                title="Suggested Subtasks"
-                action={{
-                  label: 'Apply subtasks',
-                  onClick: handleApplySubtasks,
-                  isLoading: createSubtasks.isPending,
-                }}
-              >
-                <p className="mb-2">{generateSubtasks.data.reasoning}</p>
-                <ol className="list-inside list-decimal space-y-1">
-                  {generateSubtasks.data.subtasks.map((s) => (
-                    <li key={s.title}>{s.title}</li>
-                  ))}
-                </ol>
-              </AiInsightCard>
-            )}
-
-            {suggestPriority.data && (
-              <AiInsightCard
-                title="Priority Suggestion"
-                action={{
-                  label: `Apply ${suggestPriority.data.priority} priority`,
-                  onClick: handleApplyPriority,
-                  isLoading: updateTask.isPending,
-                }}
-              >
-                <p>
-                  Recommended:{' '}
-                  <span className="font-medium capitalize text-foreground">
-                    {suggestPriority.data.priority}
-                  </span>
-                </p>
-                <p className="mt-1">{suggestPriority.data.reasoning}</p>
-              </AiInsightCard>
-            )}
-
-            {generateDescription.data && (
-              <AiInsightCard
-                title="Generated Description"
-                action={{
-                  label: 'Apply to task',
-                  onClick: handleApplyDescription,
-                  isLoading: updateTask.isPending,
-                }}
-              >
-                <p>{generateDescription.data.description}</p>
-              </AiInsightCard>
-            )}
-          </section>
         </div>
 
         <footer className="border-t border-border px-4 py-2">

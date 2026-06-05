@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   FolderKanban,
   CalendarDays,
+  BarChart3,
   Sparkles,
   Settings,
   Moon,
@@ -62,6 +63,16 @@ export function useCommandItems(): CommandItem[] {
         icon: <CalendarDays className="h-4 w-4" />,
         onSelect: run(() => {
           void navigate('/calendar');
+        }),
+      },
+      {
+        id: 'nav-statistics',
+        label: 'Statistics',
+        group: 'navigation',
+        keywords: ['metrics', 'charts', 'analytics', 'completion'],
+        icon: <BarChart3 className="h-4 w-4" />,
+        onSelect: run(() => {
+          void navigate('/statistics');
         }),
       },
       {

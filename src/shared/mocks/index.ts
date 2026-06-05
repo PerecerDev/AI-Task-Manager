@@ -4,7 +4,7 @@ import { MOCK_PROJECTS, MOCK_TASKS, MOCK_LABELS, MOCK_ACTIVITY } from './seed';
 export { MOCK_USERS, DEMO_CREDENTIALS } from './users';
 export { MOCK_PROJECTS, MOCK_TASKS, MOCK_LABELS, MOCK_ACTIVITY } from './seed';
 
-const SEED_KEY = 'atm_seeded';
+const SEED_KEY = 'atm_seeded_v2';
 
 export function initializeMockData(): void {
   if (localStorage.getItem(SEED_KEY)) return;

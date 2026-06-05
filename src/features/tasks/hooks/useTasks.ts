@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreateTaskDto, Task, TaskStatus, UpdateTaskDto } from '@/shared/types';
+import { statisticsKeys } from '@/features/statistics/hooks/useStatistics';
 import { taskService, type TaskFilters } from '../services/taskService';
 import { applyTaskMove } from '../utils/taskOrder';
 
@@ -44,6 +45,7 @@ export function useCreateTask() {
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats(data.projectId) });
+      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all });
     },
   });
 }
@@ -56,6 +58,7 @@ export function useUpdateTask() {
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       queryClient.setQueryData(taskKeys.detail(data.id), data);
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all });
     },
   });
 }
@@ -67,6 +70,7 @@ export function useDeleteTask() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
+      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all });
     },
   });
 }
@@ -107,6 +111,7 @@ export function useMoveTask(projectId: string) {
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats() });
       void queryClient.invalidateQueries({ queryKey: taskKeys.stats(projectId) });
+      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all });
     },
   });
 }
