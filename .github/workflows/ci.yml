@@ -33,3 +33,8 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify README sync
+        run: |
+          npm run readme:sync
+          git diff --exit-code README.md
