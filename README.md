@@ -24,7 +24,7 @@ Gestiona proyectos, tareas y flujos de trabajo con una experiencia inspirada en 
 
 <br />
 
-[**Demo en vivo**](#demo) · [**Instalación**](#instalación) · [**Documentación**](./doc/README.md) · [**Contribuir**](#contribución)
+[**Demo en vivo**](#demo) · [**Instalación**](#instalación) · [**Arquitectura**](#arquitectura) · [**Contribuir**](#contribución)
 
 </div>
 
@@ -48,7 +48,7 @@ Gestionar proyectos y tareas en herramientas genéricas suele implicar interface
 | **Feature-based**      | Código organizado por dominio (`tasks`, `projects`, `auth`…), no por tipo técnico                   |
 | **Calidad invisible**  | Estados loading/empty/error en cada vista; WCAG 2.1 AA; mobile-first                                |
 | **IA como acelerador** | Agentes y copilotos aceleran el desarrollo; arquitectura y revisión siguen siendo ingeniería humana |
-| **Documento vivo**     | SSOT en `doc/`; este README se sincroniza con `npm run readme:sync`                                 |
+| **Documento vivo**     | Este README se sincroniza con `npm run readme:sync`                                                 |
 
 ---
 
@@ -165,8 +165,6 @@ flowchart TB
 - Los servicios mock comparten interfaz con la API futura — cambiar mock → backend no requiere reescribir componentes.
 - Code splitting por ruta con `React.lazy` y chunks manuales para vendor y query.
 
-Documentación detallada: [`doc/TECH_ARCHITECTURE.md`](./doc/TECH_ARCHITECTURE.md) · [`doc/PROJECT_STRUCTURE.md`](./doc/PROJECT_STRUCTURE.md)
-
 ---
 
 ## Estructura de carpetas
@@ -175,7 +173,6 @@ Documentación detallada: [`doc/TECH_ARCHITECTURE.md`](./doc/TECH_ARCHITECTURE.m
 ai-task-manager/
 ├── .claude/agents/          # Agentes IA especializados (UX, FE, QA, etc.)
 ├── .github/workflows/       # CI (typecheck, lint, test, build)
-├── doc/                     # Documentación SSOT del proyecto
 ├── docs/assets/             # Capturas, GIFs y assets del README
 ├── public/                  # Assets estáticos de Vite
 ├── scripts/                 # Utilidades (sync README, etc.)
@@ -205,15 +202,14 @@ ai-task-manager/
 └── vercel.json
 ```
 
-| Directorio                  | Propósito                                             |
-| --------------------------- | ----------------------------------------------------- |
-| `src/app/`                  | Bootstrap, router, providers y layout principal       |
-| `src/features/<name>/`      | UI, hooks, services, types y tests del dominio        |
-| `src/shared/components/ui/` | Primitivos del design system (Button, Input, Modal…)  |
-| `src/shared/stores/`        | Estado global de UI (tema, sidebar)                   |
-| `src/shared/mocks/`         | Datos semilla y utilidades mock                       |
-| `doc/`                      | Constitución, requisitos, arquitectura, design system |
-| `.claude/agents/`           | Definiciones de agentes IA para desarrollo asistido   |
+| Directorio                  | Propósito                                            |
+| --------------------------- | ---------------------------------------------------- |
+| `src/app/`                  | Bootstrap, router, providers y layout principal      |
+| `src/features/<name>/`      | UI, hooks, services, types y tests del dominio       |
+| `src/shared/components/ui/` | Primitivos del design system (Button, Input, Modal…) |
+| `src/shared/stores/`        | Estado global de UI (tema, sidebar)                  |
+| `src/shared/mocks/`         | Datos semilla y utilidades mock                      |
+| `.claude/agents/`           | Definiciones de agentes IA para desarrollo asistido  |
 
 ---
 
@@ -327,8 +323,6 @@ Cada PR debe incluir:
 - [ ] `npm run readme:sync` si se añadió un módulo en `src/features/`
 - [ ] CI en verde (typecheck, lint, format, test, build)
 
-Flujo completo: [`doc/DEVELOPMENT_WORKFLOW.md`](./doc/DEVELOPMENT_WORKFLOW.md)
-
 ---
 
 ## Testing
@@ -397,7 +391,7 @@ Este proyecto utiliza IA como **acelerador de ingeniería**, no como sustituto d
 
 ### Cómo funciona
 
-- Los agentes leen la documentación SSOT en `doc/` antes de actuar.
+- Los agentes en `.claude/agents/` pueden usarse con Cursor o Claude Code para acelerar el desarrollo.
 - Las decisiones de **arquitectura**, **scope** y **calidad** requieren aprobación humana.
 - La feature **AI Assist** en la app usa servicios mock (`aiService.ts`) — plantillas inteligentes que simulan latencia de LLM; la integración real es roadmap.
 
@@ -415,23 +409,21 @@ Este proyecto utiliza IA como **acelerador de ingeniería**, no como sustituto d
 | **v1.0** | Backend real, auth OAuth, persistencia                                   | 📋 Planificado |
 | **v1.x** | LLM real, notificaciones, colaboración                                   | 📋 Planificado |
 
-Consulta [`doc/PRODUCT_REQUIREMENTS.md`](./doc/PRODUCT_REQUIREMENTS.md) para el alcance completo de módulos.
-
 ---
 
 ## Decisiones técnicas
 
-| Decisión      | Elección                                   | Motivo                                               |
-| ------------- | ------------------------------------------ | ---------------------------------------------------- |
-| Arquitectura  | Feature-based modules                      | Escalabilidad, ownership claro, portfolio legible    |
-| Server state  | TanStack Query                             | Caché, mutations, invalidación — listo para API real |
-| Client state  | Zustand (solo UI)                          | Mínimo boilerplate; no duplicar datos de servidor    |
-| Mock layer    | Services con misma interfaz que API futura | Swap mock → backend sin tocar UI                     |
-| Styling       | Tailwind + design system propio            | Velocidad + consistencia sin lock-in de librería UI  |
-| Routing       | React Router 7 + lazy routes               | Code splitting por vista                             |
-| Validación    | Zod en forms y DTOs                        | Un solo source of truth para tipos runtime           |
-| Deploy        | Vercel static SPA                          | Zero-config para Vite; previews en PR                |
-| Documentación | SSOT en `doc/` + README sincronizado       | Evitar drift entre código y docs                     |
+| Decisión      | Elección                                     | Motivo                                               |
+| ------------- | -------------------------------------------- | ---------------------------------------------------- |
+| Arquitectura  | Feature-based modules                        | Escalabilidad, ownership claro, portfolio legible    |
+| Server state  | TanStack Query                               | Caché, mutations, invalidación — listo para API real |
+| Client state  | Zustand (solo UI)                            | Mínimo boilerplate; no duplicar datos de servidor    |
+| Mock layer    | Services con misma interfaz que API futura   | Swap mock → backend sin tocar UI                     |
+| Styling       | Tailwind + design system propio              | Velocidad + consistencia sin lock-in de librería UI  |
+| Routing       | React Router 7 + lazy routes                 | Code splitting por vista                             |
+| Validación    | Zod en forms y DTOs                          | Un solo source of truth para tipos runtime           |
+| Deploy        | Vercel static SPA                            | Zero-config para Vite; previews en PR                |
+| Documentación | README sincronizado + código autodocumentado | Evitar drift entre código y docs públicos            |
 
 ---
 
@@ -471,24 +463,8 @@ Las contribuciones son bienvenidas. Para mantener la calidad del portfolio:
 1. Abre un **issue** describiendo el problema o la mejora
 2. Espera alineación en scope (especialmente para backend o cambios arquitectónicos)
 3. Crea una rama desde `main`
-4. Sigue [`doc/DEVELOPMENT_WORKFLOW.md`](./doc/DEVELOPMENT_WORKFLOW.md)
-5. Asegura que CI pasa localmente
-6. Abre un **Pull Request** con descripción clara y evidencia visual si hay cambios de UI
-
-Para cambios mayores, revisa primero [`doc/CONSTITUTION.md`](./doc/CONSTITUTION.md) — define los límites no negociables del proyecto.
-
----
-
-## Documentación
-
-| Documento                                                      | Contenido                                   |
-| -------------------------------------------------------------- | ------------------------------------------- |
-| [`doc/README.md`](./doc/README.md)                             | Índice de documentación                     |
-| [`doc/CONSTITUTION.md`](./doc/CONSTITUTION.md)                 | Identidad, filosofía y límites del producto |
-| [`doc/PRODUCT_REQUIREMENTS.md`](./doc/PRODUCT_REQUIREMENTS.md) | Módulos, flujos y criterios de éxito        |
-| [`doc/TECH_ARCHITECTURE.md`](./doc/TECH_ARCHITECTURE.md)       | Stack, patrones y principios técnicos       |
-| [`doc/DESIGN_SYSTEM.md`](./doc/DESIGN_SYSTEM.md)               | Tokens, componentes y anti-patterns         |
-| [`CLAUDE.md`](./CLAUDE.md)                                     | Orquestación del equipo de agentes IA       |
+4. Asegura que CI pasa localmente (`npm run typecheck && npm run lint && npm run test && npm run build`)
+5. Abre un **Pull Request** con descripción clara y evidencia visual si hay cambios de UI
 
 ---
 

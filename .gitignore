@@ -48,4 +48,5 @@ npm-debug.log*
 .claude/reports/
 .claude/design-team/
 .claude/engineering-team/
+.claude/doc/
 CLAUDE.md
