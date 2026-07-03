@@ -35,3 +35,17 @@ npm-debug.log*
 
 # Temp
 .tmp/
+
+# Vite cache
+.vite/
+
+# Cursor IDE (local)
+.cursor/
+
+# Claude orchestration — only agents are tracked in the repo
+.claude/plans/
+.claude/decisions/
+.claude/reports/
+.claude/design-team/
+.claude/engineering-team/
+CLAUDE.md

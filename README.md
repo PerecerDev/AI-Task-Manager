@@ -173,7 +173,7 @@ Documentación detallada: [`doc/TECH_ARCHITECTURE.md`](./doc/TECH_ARCHITECTURE.m
 
 ```
 ai-task-manager/
-├── .claude/                 # Red de agentes IA, planes y reportes
+├── .claude/agents/          # Agentes IA especializados (UX, FE, QA, etc.)
 ├── .github/workflows/       # CI (typecheck, lint, test, build)
 ├── doc/                     # Documentación SSOT del proyecto
 ├── docs/assets/             # Capturas, GIFs y assets del README
@@ -213,7 +213,7 @@ ai-task-manager/
 | `src/shared/stores/`        | Estado global de UI (tema, sidebar)                   |
 | `src/shared/mocks/`         | Datos semilla y utilidades mock                       |
 | `doc/`                      | Constitución, requisitos, arquitectura, design system |
-| `.claude/`                  | Orquestación de agentes y planes de features          |
+| `.claude/agents/`           | Definiciones de agentes IA para desarrollo asistido   |
 
 ---
 
@@ -320,7 +320,7 @@ Prefijos habituales: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 Cada PR debe incluir:
 
-- [ ] Resumen del cambio y enlace al plan en `.claude/plans/` (si aplica)
+- [ ] Resumen del cambio y contexto del problema que resuelve
 - [ ] Capturas o video para cambios de UI (modo claro y oscuro)
 - [ ] Tests para comportamiento nuevo
 - [ ] Sin violaciones de ESLint/Prettier
@@ -390,21 +390,15 @@ Este proyecto utiliza IA como **acelerador de ingeniería**, no como sustituto d
 
 | Herramienta                | Uso                                                                         |
 | -------------------------- | --------------------------------------------------------------------------- |
-| **Cursor / Claude Code**   | IDE agentico; orquestación del Project Manager ([`CLAUDE.md`](./CLAUDE.md)) |
+| **Cursor / Claude Code**   | IDE agentico con reglas y contexto del proyecto                             |
 | **Agentes especializados** | 30+ roles en `.claude/agents/` — UX, arquitectura, frontend, QA, seguridad… |
 | **MCP**                    | Integración con Neon, Render, Vercel y herramientas externas                |
 | **GitHub Copilot**         | Autocompletado y sugerencias en el editor                                   |
 
 ### Cómo funciona
 
-```
-Cliente → PM (CLAUDE.md) → Business Analyst → Plan aprobado
-         → Pipeline de diseño (10 pasos) → Pipeline de ingeniería (14 pasos) → QA → Entrega
-```
-
 - Los agentes leen la documentación SSOT en `doc/` antes de actuar.
 - Las decisiones de **arquitectura**, **scope** y **calidad** requieren aprobación humana.
-- Los reportes de sesión viven en `.claude/reports/`.
 - La feature **AI Assist** en la app usa servicios mock (`aiService.ts`) — plantillas inteligentes que simulan latencia de LLM; la integración real es roadmap.
 
 > La IA acelera la escritura de código y la exploración. La revisión, los gates de diseño/ingeniería y el sign-off final siguen siendo responsabilidad del equipo de ingeniería.
@@ -417,7 +411,7 @@ Cliente → PM (CLAUDE.md) → Business Analyst → Plan aprobado
 | -------- | ------------------------------------------------------------------------ | -------------- |
 | **MVP**  | Shell, auth mock, dashboard, proyectos, tareas, dark mode, design system | ✅ Completado  |
 | **v0.2** | Kanban, calendario, filtros, command palette, estadísticas, IA mock      | ✅ Completado  |
-| **v0.3** | Despliegue producción, capturas README, pulido a11y/performance          | 🔄 En curso    |
+| **v0.3** | Despliegue producción, capturas README, pulido a11y/performance          | ✅ Completado  |
 | **v1.0** | Backend real, auth OAuth, persistencia                                   | 📋 Planificado |
 | **v1.x** | LLM real, notificaciones, colaboración                                   | 📋 Planificado |
 
@@ -438,8 +432,6 @@ Consulta [`doc/PRODUCT_REQUIREMENTS.md`](./doc/PRODUCT_REQUIREMENTS.md) para el 
 | Validación    | Zod en forms y DTOs                        | Un solo source of truth para tipos runtime           |
 | Deploy        | Vercel static SPA                          | Zero-config para Vite; previews en PR                |
 | Documentación | SSOT en `doc/` + README sincronizado       | Evitar drift entre código y docs                     |
-
-ADRs y planes de features: [`.claude/plans/`](./.claude/plans/) · [`.claude/decisions/`](./.claude/decisions/)
 
 ---
 
